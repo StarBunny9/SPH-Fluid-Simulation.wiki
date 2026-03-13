@@ -1,1 +1,1 @@
-I want to implement a simple interactive 2D Rigidbody system in a fresh version of the RawEngine. I will test how different kinds and amounts of vertexes and edges impact the performance and optimizations made. 
+I want to implement a simple interactive 2D Rigidbody system in a fresh version of the RawEngine. I will test how different kinds and amounts of vertexes and edges impact the performance and I will test optimizations made. 
