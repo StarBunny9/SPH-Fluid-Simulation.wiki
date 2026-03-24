@@ -1,2 +1,3 @@
 I want to implement a simple interactive 2D Rigidbody system in a fresh version of the RawEngine. I will test how different kinds and amounts of vertexes and edges impact the performance and I will test optimizations made. I will try to research how popular open-source physics engine [Bullet](https://github.com/bulletphysics/bullet3) handles rigidbodies and collision together popular collision and physics solving algorithms and with my knowledge from studying physics at the University of Twente.
 
+I want to implement a simple interactive 2D particle fluid simulation (Lagrangian) in a fresh version of the RawEngine. I will test how different amounts of particles and optimizations such as compute shaders impact the performance of the simulation. 
