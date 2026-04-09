@@ -31,7 +31,7 @@ void main()
 {
     // this way the particle makes use of screen pixel coordinates instead of texcoords. makes sure particles aren't affected by screensize.
     vec2 screenCoords = vec2(TexCoords.x * screen.width, TexCoords.y * screen.height);
-
+    FragColor = vec4(backgroundColor, 1);
     for(int i = 0; i < particleAmount; i++) // dont go over every particle in particles[] since that would create imaginary particles at 0.0, 0.0
     {
         if (length(particles[i].position - screenCoords) < particleRadius){ // if frag is in radius of a particle
@@ -39,7 +39,6 @@ void main()
             FragColor = vec4(lerpedColor, 1);
             break;
         }
-        FragColor = vec4(backgroundColor, 1);
     }
 }
 ```
