@@ -1,12 +1,14 @@
 # Topic: Particle Based Fluid Simulation
 ## Research
+When looking at tools that try to replicate fluids digitally, there are two clear main ways that these tools take to create such a feature. Depending on what the developers want to achieve with the fluid simulations, they might choose one or the other (or both). The two ways of simulating a fluid that I'm talking about are particle and grid based simulations. 
+
+A particle based approach, also named Lagrangian, works by updating the position and velocities of individual particles every frame based on a pressure gradient. This pressure gradient is calculated using all the other particles in the scene. This is being done to have the same particle density everywhere and it tries to approach an incompressible fluid. This means that applying a pressure from the outside onto the fluid should have a minimal effect on the density of the fluid. Visualising the fluid can be done in various ways using the particles positions, velocities, densities or other information. A few of the ways in which you can visualise it is using ray tracing, cube marching.
+
+A grid based approach, also named Eulerian, works similar in the fact that it is also based on incompressibility of fluids, But instead of updating particles, it updates fluid velocities in a grid pattern. It does this by using the previous velocities and interpolated velocities. It then corrects all the velocities such that the divergence of fluid in each grid cell is 0, which in turn means that the fluid is incompressible. Visualising a grid based fluid is mostly done by injecting a smoke density property into the grid that follows the velocities of the grid. This smoke density property can then be used to color the grid. It is also possible to render streamlines by following a set amount of points along the velocities of the grid.
+
+The reason to choose for a particle approach rather than a grid based approach is that grid based approaches are generally more useful for scientific purposes due to their higher accuracy, whereas particle based approaches are nicer for interactive / entertainment purposes, because it's a lot easier to implement fluid interfaces such as an air-water boundary and splashing situations, therefore making it more useful for game or rendering engines. The difference in it's use cases is also visible in the way the fluids are visualised. Where smoke and streamlines allow for a deeper understanding of the fluids' motions, the Lagrangian way with ray tracing or cube marching allows for more visually pleasing results more suitable for entertainment.
 ## Implementation
 
-![Alt Text](https://github.com/user-attachments/assets/37983239-1504-4e9d-b2cc-2e309e0f6385)
-
-https://github.com/user-attachments/assets/37983239-1504-4e9d-b2cc-2e309e0f6385
-
-https://github.com/user-attachments/assets/e670a1ac-3a07-411f-8275-55185153ebcd
 
 ## Benchmarking Tool
 ## Tests and Analysis
