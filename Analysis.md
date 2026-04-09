@@ -25,10 +25,25 @@ For a particle based fluid simulation I identified a few key steps to take to ge
 - Update the position of each particle according to the pressure gradient to account for an incompressible fluid
 
 ### 1. Render particles
-For rendering the particles on screen I went with the simplest solution I could come up with. In this case I figured I could just create a Particle struct in the fragment shader consisting of the particles position and velocity. Then creating a uniform particles array would allow me to send data to the shader. GLSL only allows to create arrays with a size up to 1000, which was fine for initial testing purposes. 
+For rendering the particles on screen I went with the simplest solution I could come up with. In this case I figured I could just create a Particle struct in the fragment shader consisting of the particles position and velocity. Then creating a uniform particles array would allow me to send data to the shader. GLSL only allows to create arrays with a size up to 1000, which was fine for initial testing purposes, and allowed me to draw all the particles on a single screen size quad. The full fragment shader is only a few lines:
+```glsl
+void main()
+{
+    // this way the particle makes use of screen pixel coordinates instead of texcoords. makes sure particles aren't affected by screensize.
+    vec2 screenCoords = vec2(TexCoords.x * screen.width, TexCoords.y * screen.height);
 
-I figured I could best create a ParticleManager class that would handle all the particle positions and calculations to determine the next simulation step. 
-
+    for(int i = 0; i < particleAmount; i++) // dont go over every particle in particles[] since that would create imaginary particles at 0.0, 0.0
+    {
+        if (length(particles[i].position - screenCoords) < particleRadius){ // if frag is in radius of a particle
+            vec3 lerpedColor = mix(particleColor1, particleColor2, length(particles[i].velocity) / 200.0f); // lerp color based on the particles velocity
+            FragColor = vec4(lerpedColor, 1);
+            break;
+        }
+        FragColor = vec4(backgroundColor, 1);
+    }
+}
+```
+Now all that is left to do is send particle positions to the shader and it is being rendered correctly :)
 ### 2. Estimate the density field
 
 ### 3. Calculate pressure gradient
