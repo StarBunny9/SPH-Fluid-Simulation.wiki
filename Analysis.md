@@ -46,7 +46,7 @@ void main()
 ```
 Now all that is left to do is send particle positions to the shader and it is being rendered correctly :)
 ### 2. Estimate the density field
-
+To get the particles to behave more like a fluid there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particles location, which will allow us to calculate the pressure for each particle. To calculate the density of the fluid at a particles' location, we can look at how many particles are in a close proximity of the position, and at what distance they are located. To convert that information into a density we will need something called a smoothing kernel. A smoothing kernel gives a certain weight to a particle, based on it's radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. A popular choice for calculating density is 
 ### 3. Calculate pressure gradient
 ### 4. Update particle positions
 ### 5. Optimising
