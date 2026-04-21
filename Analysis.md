@@ -51,7 +51,7 @@ To get the particles to behave more like a fluid there are two calculations we s
 ### 4. Update particle positions
 ### 5. Optimising
 #### Compute Shader
-Compute shaders essentially allow computations to run in parralel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we are computation time by $n$, meaning that the O notation will be of scale $O(n)$
+Compute shaders essentially allow computations to run in parralel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$.
 ### 6. Visualising the Fluid
 
 ## Benchmarking Tool
