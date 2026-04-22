@@ -27,7 +27,7 @@ For a particle based fluid simulation I identified a few key steps to take to ge
 - Visualising the fluid
 
 ### 1. Render particles
-For rendering the particles on screen I went with the simplest solution I could come up with. In this case I figured I could just create a Particle struct in the fragment shader consisting of the particles position and velocity. Then creating a uniform particles array would allow me to send data to the shader. GLSL only allows to create arrays with a size up to 1000, which was fine for initial testing purposes, and allowed me to draw all the particles on a single screen size quad. The full fragment shader is only a few lines:
+For rendering the particles on screen I firstly went with the simplest solution I could come up with. In this case I figured I could just create a Particle struct in the fragment shader consisting of the particles position and velocity. Then creating a uniform particles array would allow me to send data to the shader. GLSL only allows to create arrays with a size up to 1000, which was fine for initial testing purposes, and allowed me to draw all the particles on a single screen size quad and The full fragment shader is only a few lines:
 ```glsl
 void main()
 {
@@ -46,13 +46,21 @@ void main()
 ```
 Now all that is left to do is send particle positions to the shader and it is being rendered correctly :)
 ### 2. Estimate the density field
-To get the particles to behave more like a fluid there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particles location, which will allow us to calculate the pressure for each particle. To calculate the density of the fluid at a particles' location, we can look at how many particles are in a close proximity of the position, and at what distance they are located. To convert that information into a density we will need something called a smoothing kernel. A smoothing kernel gives a certain weight to a particle, based on it's radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. A popular choice for calculating density is 
+To get the particles to behave more like a fluid there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particles location, which will allow us to calculate the pressure for each particle. To calculate the density of the fluid at a particles' location, we can look at how many particles are in a close proximity of the position, and at what distance they are located. To convert that information into a density we will need something called a smoothing kernel. A smoothing kernel gives a certain weight to a particle, based on it's radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. For calculating the density we choose to use the following kernel
 ### 3. Calculate pressure gradient
+
 ### 4. Update particle positions
+
 ### 5. Optimising
 #### Compute Shader
 Compute shaders essentially allow computations to run in parralel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$.
 ### 6. Visualising the Fluid
+Due to time constraints I chose to not yet implement a nice fluid visualisation. Something I would like to try in the future is to use marching squares / cubes and interpolation to essentially render a 
+##Implementation discussion
+### Simulation
+It is important to note that there are some parts missing in the way we simulate our fluid. As far as the current implementation goes there are at least two aspects that would ideally still be added later: friction between particles / energy loss and viscosity. Both of these would likely make the simulation more stable under a wider range of settings, since both features essentially make sure that particles can't suddenly accelerate, because they would get more held back by other particles.
+### Optimisations
+In the Optimising part of the Implementation I mentioned that the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. Luckily there is a workaround, only checking for particles that are in the same region as the particle for which the density needs to be calculated. This would essentially reduce the compute time of the next particle positions to a nearly constant value, and the main bottleneck might simply become a question of how many particles can the gpu compute and render in a reasonable time.
 
 ## Benchmarking Tool
 ## Tests and Analysis
