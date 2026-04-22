@@ -55,8 +55,8 @@ To get the particles to behave more like a fluid there are two calculations we s
 #### Compute Shader
 Compute shaders essentially allow computations to run in parralel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$.
 ### 6. Visualising the Fluid
-Due to time constraints I chose to not yet implement a nice fluid visualisation. Something I would like to try in the future is to use marching squares / cubes and interpolation to essentially render a 
-##Implementation discussion
+Due to time constraints I chose to not yet implement a nice fluid visualisation. Something I would like to try in the future is to use marching squares / cubes with interpolation to render an approximate mesh of the fluid. For a 3D implementation of the fluid I think trying out raymarching like Sebastian Lague did would also be nice, but before that, I would like to experiment with some smaller raymarching projects first.
+## Implementation discussion
 ### Simulation
 It is important to note that there are some parts missing in the way we simulate our fluid. As far as the current implementation goes there are at least two aspects that would ideally still be added later: friction between particles / energy loss and viscosity. Both of these would likely make the simulation more stable under a wider range of settings, since both features essentially make sure that particles can't suddenly accelerate, because they would get more held back by other particles.
 ### Optimisations
