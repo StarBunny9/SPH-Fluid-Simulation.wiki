@@ -55,7 +55,7 @@ W_{\text{spiky}}(r, h) =
 \end{cases}
 ```
 Where $h$ is the smoothing radius of the kernel and $r$ is the distance from the kernel's position.
-multiplying with $\frac{12}{\pi h^4}$ needs to happen to normalise the kernel, meaning that the density will scale properly with the size of the kernel, and this value has to be recalculated if the simulation will be upgraded to 3D.
+multiplying with $\frac{12}{\pi h^4}$ needs to happen to normalise the kernel, meaning that the density will scale properly with the radius $h$ of the kernel, and this value has to be recalculated when the simulation will be upgraded to 3D, or when we decide to use a different kernel.
 Now to calculate the density of a particle we need to add the influence of the kernel at every particle position together. Most particles will return an influence of 0 since they are too far away but some that are inside the radius $h$ will return a value. You can immediatly see that this is also one of the bigger bottlenecks for the computation time, since it has to check a lot of particles that aren't even close to its position.
 Using this kernel, the density is essentially smoothed out over all the particles, which is why it's called a smoothing kernel.
 Now it is easy to store all the density values at every particle's location in an array or list for easy acces when calculating the pressure gradient.
