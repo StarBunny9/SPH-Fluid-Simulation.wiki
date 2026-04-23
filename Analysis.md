@@ -46,9 +46,51 @@ void main()
 ```
 Now all that is left to do is send particle positions to the shader and it is being rendered correctly :)
 ### 2. Estimate the density field
-To get the particles to behave more like a fluid there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particles location, which will allow us to calculate the pressure for each particle. To calculate the density of the fluid at a particles' location, we can look at how many particles are in a close proximity of the position, and at what distance they are located. To convert that information into a density we will need something called a smoothing kernel. A smoothing kernel gives a certain weight to a particle, based on it's radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. For calculating the density we choose to use the following kernel
-### 3. Calculate pressure gradient
+To get the particles to behave more like a fluid there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particles location, which will allow us to calculate the pressure for each particle. To calculate the density of the fluid at a particles' location, we can look at how many particles are in a close proximity of the position, and at what distance they are located. To convert that information into a density we will need something called a smoothing kernel. A smoothing kernel gives a certain weight to a particle, based on it's radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. For calculating the density we choose to use the following kernel: 
+```math
+W_{\text{spiky}}(r, h) =
+\begin{cases}
+\frac{12}{\pi h^4} (h - r)^2 & 0 \le r \le h \\
+0 & \text{otherwise}
+\end{cases}
+```
+Where $h$ is the smoothing radius of the kernel and $r$ is the distance from the kernel's position.
+multiplying with &\frac{12}{\pi h^4}& needs to happen to normalise the kernel, meaning that the density will scale properly with the size of the kernel, and this value has to be recalculated if the simulation will be upgraded to 3D.
+Now to calculate the density of a particle we need to add the influence of the kernel at every particle position together. Most particles will return an influence of 0 since they are too far away but some that are inside the radius $h$ will return a value. You can immediatly see that this is also one of the bigger bottlenecks for the computation time, since it has to check a lot of particles that aren't even close to its position.
+Using this kernel, the density is essentially smoothed out over all the particles, which is why it's called a smoothing kernel.
+Now it is easy to store all the density values at every particle's location in an array or list for easy acces when calculating the pressure gradient.
+```cpp
+float ParticleManager::CalculateDensity(const glm::vec2& location) const {
+        float density = 0.0f;
+        for (auto predictedPos : predictedPositions) {
+            float influence = SmoothingKernel(smoothingRadius, glm::distance(predictedPos, location));
+            density += influence * mass;
+        }
+        return density;
+    }
+```
+### 3. Calculate pressure
+Since the pressure at a particle's position needs to guide the particle to a place where it is closer to a set target density, we will have to know how the density changes the particles' location. Similarly to how the density calculations has to take the density influence of every other particle in account, the pressure calculation has to take into account the density gradient (how the density changes) at every other particles position. For this we can simply use the derivative of the smoothing kernel to calculate the density gradient at the particles location when only looking at one other particle. Combining the smoothing kernel derivatives from all other particle positions gives a nice approximation of the pressure for a particle.
+```cpp
+glm::vec2 ParticleManager::CalculatePressureGradient(const int& particleIndex) const {
+        glm::vec2 pressureGradient = glm::vec2(0.0f, 0.0f);
 
+        for (int i = 0; i < particleAmount; i++) {
+            //skip over itself
+            if (particleIndex == i) {continue;}
+            float distance = glm::distance(predictedPositions[i], predictedPositions[particleIndex]);
+            glm::vec2 direction{};
+            if (distance == 0.0f) {direction = glm::normalize(predictedPositions[i] - positions[particleIndex]);}
+            else {direction = (predictedPositions[i] - predictedPositions[particleIndex]) / distance;}
+            float slope = SmoothingKernelDerivative(smoothingRadius, distance);
+            float density = densities[i];
+            float sharedPressure = CalculateSharedPressure(density, densities[particleIndex]);
+
+            pressureGradient += sharedPressure * direction * slope * mass / density;
+        }
+        return pressureGradient;
+    }
+```
 ### 4. Update particle positions
 
 ### 5. Optimising
@@ -58,7 +100,7 @@ Compute shaders essentially allow computations to run in parralel, meaning that 
 Due to time constraints I chose to not yet implement a nice fluid visualisation. Something I would like to try in the future is to use marching squares / cubes with interpolation to render an approximate mesh of the fluid. For a 3D implementation of the fluid I think trying out raymarching like Sebastian Lague did would also be nice, but before that, I would like to experiment with some smaller raymarching projects first.
 ## Implementation discussion
 ### Simulation
-It is important to note that there are some parts missing in the way we simulate our fluid. As far as the current implementation goes there are at least two aspects that would ideally still be added later: friction between particles / energy loss and viscosity. Both of these would likely make the simulation more stable under a wider range of settings, since both features essentially make sure that particles can't suddenly accelerate, because they would get more held back by other particles.
+It is important to note that there are some parts missing in the way we simulate our fluid. As far as the current implementation goes there are at least two aspects that would ideally still be added later: friction between particles / energy loss and viscosity. Both of these would likely make the simulation more stable under a wider range of settings, since both features essentially make sure that particles can't suddenly accelerate, because they would get held back more by other particles.
 ### Optimisations
 In the Optimising part of the Implementation I mentioned that the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. Luckily there is a workaround, only checking for particles that are in the same region as the particle for which the density needs to be calculated. This would essentially reduce the compute time of the next particle positions to a nearly constant value, and the main bottleneck might simply become a question of how many particles can the gpu compute and render in a reasonable time.
 
