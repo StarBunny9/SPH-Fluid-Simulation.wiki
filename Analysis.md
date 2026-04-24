@@ -46,7 +46,7 @@ void main()
 ```
 Now all that is left to do is send particle positions to the shader and it is being rendered correctly :)
 ### 2. Estimate the density field
-To get the particles to behave more like a fluid there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particles location, which will allow us to calculate the pressure for each particle. To calculate the density of the fluid at a particles' location, we can look at how many particles are in a close proximity of the position, and at what distance they are located. To convert that information into a density we will need something called a smoothing kernel. A smoothing kernel gives a certain weight to a particle, based on it's radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. For calculating the density we choose to use the following kernel: 
+To get the particles to behave more like a fluid there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particles location, which will allow us to calculate the pressure for each particle, such that we can move them to maximise incompressibility. To calculate the density of the fluid at a particles' location, we can look at how many particles are in a close proximity of the position, and at what distance they are located. To convert that information into a density we will need something called a smoothing kernel. A smoothing kernel gives a certain weight to a particle, based on it's radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. For calculating the density we choose to use the following kernel: 
 ```math
 W_{\text{spiky}}(r, h) =
 \begin{cases}
@@ -61,38 +61,47 @@ Using this kernel, the density is essentially smoothed out over all the particle
 Now it is easy to store all the density values at every particle's location in an array or list for easy acces when calculating the pressure gradient.
 ```cpp
 float ParticleManager::CalculateDensity(const glm::vec2& location) const {
-        float density = 0.0f;
-        for (auto predictedPos : predictedPositions) {
-            float influence = SmoothingKernel(smoothingRadius, glm::distance(predictedPos, location));
-            density += influence * mass;
-        }
-        return density;
+    float density = 0.0f;
+    for (auto predictedPos : predictedPositions) {
+        float influence = SmoothingKernel(smoothingRadius, glm::distance(predictedPos, location));
+        density += influence * mass;
     }
+    return density;
+}
 ```
 ### 3. Calculate pressure
-Since the pressure at a particle's position needs to guide the particle to a place where it is closer to a set target density, we will have to know how the density changes the particles' location. Similarly to how the density calculations has to take the density influence of every other particle in account, the pressure calculation has to take into account the density gradient (how the density changes) at every other particles position. For this we can simply use the derivative of the smoothing kernel to calculate the density gradient at the particles location when only looking at one other particle. Combining the smoothing kernel derivatives from all other particle positions gives a nice approximation of the pressure for a particle.
+Since the pressure at a particle's position needs to guide the particle to a place where it is closer to a set target density, we will have to know how the density changes the particles' location. Similarly to how the density calculations has to take the density influence of every other particle in account, the pressure calculation has to take into account the density gradient (how the density changes) at every other particles position. For this we can simply use the derivative of the smoothing kernel to calculate the density gradient at the particles location when only looking at that other particle. Combining the smoothing kernel derivatives from all other particle positions gives a nice approximation of the pressure at a particles' location.
 ```cpp
 glm::vec2 ParticleManager::CalculatePressureGradient(const int& particleIndex) const {
-        glm::vec2 pressureGradient = glm::vec2(0.0f, 0.0f);
-
-        for (int i = 0; i < particleAmount; i++) {
-            //skip over itself
-            if (particleIndex == i) {continue;}
-            float distance = glm::distance(predictedPositions[i], predictedPositions[particleIndex]);
-            glm::vec2 direction{};
-            if (distance == 0.0f) {direction = glm::normalize(predictedPositions[i] - positions[particleIndex]);}
-            else {direction = (predictedPositions[i] - predictedPositions[particleIndex]) / distance;}
-            float slope = SmoothingKernelDerivative(smoothingRadius, distance);
-            float density = densities[i];
-            float sharedPressure = CalculateSharedPressure(density, densities[particleIndex]);
-
-            pressureGradient += sharedPressure * direction * slope * mass / density;
-        }
-        return pressureGradient;
+    glm::vec2 pressureGradient = glm::vec2(0.0f, 0.0f);
+    for (int i = 0; i < particleAmount; i++) {
+        //skip over itself
+        if (particleIndex == i) {continue;}
+        float distance = glm::distance(predictedPositions[i], predictedPositions[particleIndex]);
+        glm::vec2 direction{};
+        if (distance == 0.0f) {direction = glm::normalize(predictedPositions[i] - positions[particleIndex]);}
+        else {direction = (predictedPositions[i] - predictedPositions[particleIndex]) / distance;}
+        float slope = SmoothingKernelDerivative(smoothingRadius, distance);
+        float density = densities[i];
+        float sharedPressure = CalculateSharedPressure(density, densities[particleIndex]);
+        pressureGradient += sharedPressure * direction * slope * mass / density;
     }
+    return pressureGradient;
+}
 ```
 ### 4. Update particle positions
-After
+After calculating the pressure, all that is left to do is sum up all the forces that are acting on each particle and update its velocity and position accordingly:
+```cpp
+for (int i = 0; i < particleAmount; i++) {
+    glm::vec2 pressure = CalculatePressureGradient(i);
+    glm::vec2 pressureComp = pressure * pressureMultiplier / densities[i];
+    glm::vec2 inputForceComp = glm::vec2(0.0f);
+    if (applyInputForce != 0) inputForceComp = ApplyInputForce(mousePos / texelDensity, i, inputForceRadius, inputForceStrength);
+    glm::vec2 boundaryForceComp = CalculateBoundaryForces(i) * pressureMultiplier / densities[i];
+    velocities[i] +=  (pressureComp + gravityComp + inputForceComp + boundaryForceComp);
+    positions[i] += velocities[i] * deltaTime;
+}
+```
 ### 5. Optimising
 #### Compute Shader
 Compute shaders essentially allow computations to run in parralel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$.
