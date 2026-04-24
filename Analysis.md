@@ -115,13 +115,14 @@ https://github.com/user-attachments/assets/eb759d10-96dd-4bd4-9fe2-a546f34145df
 
 ### 6. Visualising the Fluid
 Due to time constraints I chose to not yet implement a nice fluid visualisation. Something I would like to try in the future is to use marching squares / cubes with interpolation to render an approximate mesh of the fluid. For a 3D implementation of the fluid I think trying out raymarching like Sebastian Lague did would also be nice, but before that, I would like to experiment with some smaller raymarching projects first.
-## Implementation discussion and important notes
+## Implementation discussion and conclusion
 ### Notes
 Something that wasn't mentioned in the implementation is that for all the density and pressure calculations predicted positions are used instead of the acual positions. This prediction is calculated by adding the current velocity to the position. The goal of this is to improve the particles' responsiveness to the pressure from other particles, and will prevents the particles from entering an unpredictable environment (too close to other particles) when simulation parameters should be stable.
 ### Missing parts
-It is important to note that there are some parts missing in the way we simulate our fluid. As far as the current implementation goes there are at least two aspects that would ideally still be added later: friction between particles / energy loss and viscosity. Both of these would likely make the simulation more stable under a wider range of settings, since both features essentially make sure that particles can't suddenly accelerate, because they would get held back more by other particles.
+It is important to note that the simulation is far from perfect and there are some parts missing in the way we simulate our fluid. As far as the current implementation goes there are at least two aspects that would ideally still be added later: friction between particles / energy loss and viscosity. Both of these would likely make the simulation more stable under a wider range of settings, since both features essentially make sure that particles can't suddenly accelerate, because they would get held back more by other particles. More physical forces like surface tension, stickyness could also still be implemented and ideally the particles should be able to interact with actual objects for the simulation to be useful past looking really cool.
 ### Optimisations
 In the Optimising part of the Implementation I mentioned that the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. Luckily there is a workaround, only checking for particles that are in the same region as the particle for which the density needs to be calculated. This would essentially reduce the compute time of the next particle positions to a nearly constant value, and the main bottleneck might simply become a question of how many particles can the gpu compute and render in a reasonable time. I was sadly not able to implement such an optimisation on time and this will stay on my to do list for later.
+### Conclusion
 
 ## Benchmarking Tool
 ## Tests and Analysis
