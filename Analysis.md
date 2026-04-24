@@ -90,7 +90,7 @@ glm::vec2 ParticleManager::CalculatePressureGradient(const int& particleIndex) c
 }
 ```
 ### 4. Update particle positions
-After calculating the pressure, all that is left to do is sum up all the forces that are acting on each particle and update its velocity and position accordingly:
+After calculating the pressure, all that is left to do is sum up all the forces that are acting on each particle and update its velocity and position accordingly: (inputForceComp is used to interact with the fluid using the mouse)
 ```cpp
 for (int i = 0; i < particleAmount; i++) {
     glm::vec2 pressure = CalculatePressureGradient(i);
@@ -102,9 +102,17 @@ for (int i = 0; i < particleAmount; i++) {
     positions[i] += velocities[i] * deltaTime;
 }
 ```
+These are all the computational steps we have to do to have a minimal fluid simulation running, and it already displays some fluid like behavior without adding viscosity, surface tension or other frictional forces. It runs fairly smooth up to 300 particles, after which the simulation gets noticably slower.
+
+https://github.com/user-attachments/assets/3f1bc620-23b8-4684-960f-cdceb66baea6
+
 ### 5. Optimising
 #### Compute Shader
-Compute shaders essentially allow computations to run in parralel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$.
+Compute shaders essentially allow computations to run in parralel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$. To implement the compute shader we have to port all our C++ code to GLSL and set up some buffers for the shader to read and write particle information to. porting the code turned out to be fairly easy due to GLSL being similar in structure to C++. Setting up the buffers and compute shader dispatch took some more time to figure out but eventually worked without any major issues. Something important to note is that I decided to use a multipass compute shader setup so I could easily make sure that the density buffers had all the updated densities before calculating the pressure. I am not sure if there is a more efficient or easy way to do that but this is what worked surprisingly well and easily.
+The compute shader allows the same simulation to run smoothly up to about 2500 particles and displays the exact same fluid behavior as the CPU implementation. Though, the already existing fluid dynamics are now even clearer:
+
+https://github.com/user-attachments/assets/eb759d10-96dd-4bd4-9fe2-a546f34145df
+
 ### 6. Visualising the Fluid
 Due to time constraints I chose to not yet implement a nice fluid visualisation. Something I would like to try in the future is to use marching squares / cubes with interpolation to render an approximate mesh of the fluid. For a 3D implementation of the fluid I think trying out raymarching like Sebastian Lague did would also be nice, but before that, I would like to experiment with some smaller raymarching projects first.
 ## Implementation discussion and important notes
