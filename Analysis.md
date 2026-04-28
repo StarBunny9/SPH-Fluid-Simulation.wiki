@@ -122,10 +122,27 @@ Something that wasn't mentioned in the implementation is that for all the densit
 It is important to note that the simulation is far from perfect and there are some parts missing in the way we simulate our fluid. As far as the current implementation goes there are at least two aspects that would ideally still be added later: friction between particles / energy loss and viscosity. Both of these would likely make the simulation more stable under a wider range of settings, since both features essentially make sure that particles can't suddenly accelerate, because they would get held back more by other particles. More physical forces like surface tension, stickyness could also still be implemented and ideally the particles should be able to interact with actual objects for the simulation to be useful past looking really cool.
 ### Optimisations
 In the Optimising part of the Implementation I mentioned that the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. Luckily there is a workaround, only checking for particles that are in the same region as the particle for which the density needs to be calculated. This would essentially reduce the compute time of the next particle positions to a nearly constant value, and the main bottleneck might simply become a question of how many particles can the gpu compute and render in a reasonable time. I was sadly not able to implement such an optimisation on time and this will stay on my to do list for later.
-### Conclusion
-
 ## Benchmarking Tool
+The Benchmarking and testing tool is relatively simple. All we need to know to test the performance of this fluid simulation is how long it takes to compute and render a new frame and how much it changes depending on the simulation parameters. For this it would be efficient to know the total deltaTime of each frame and how much of that time is spent on computing the next simulation state and rendering the particles, since these are dependent on the particle count.
+The output of the benchmarking tool is a CSV file in the format as follows:
+```csv
+frame_number, deltaTime, computeTime, renderTime
+```
+We can set the simulation parameters before we start recording the data. The parameters that have the possibility to be changed are:
+* Use CPU or GPU (compute shader)
+* Simulation steps per frame
+* Particle Amount
+* Gravity
+* Particle Mass
+* Collision Damping
+* Input Force Strength
+* Pressure Multiplier
+* Target Density
+* Smoothing Radius (in units)
+* Texel Density (pixels / unit)
+* Visual Particle Radius (in pixels)
 ## Tests and Analysis
+
 
 
 
