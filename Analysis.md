@@ -141,8 +141,8 @@ We can set the simulation parameters before we start recording the data. The par
 * Smoothing Radius (in units)
 * Texel Density (pixels / unit)
 * Visual Particle Radius (in pixels)
-## Tests and Analysis
-
+## Tests  
+The goal of the test is to determine how much the compute shader helped with optimising the simulation and if it behaves as expected. For this the delta time, compute time and render time are compared between the CPU and GPU based simulation. 
 
 
 
