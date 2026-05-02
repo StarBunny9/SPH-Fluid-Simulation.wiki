@@ -142,9 +142,19 @@ We can set the simulation parameters before we start recording the data. The par
 * Texel Density (pixels / unit)
 * Visual Particle Radius (in pixels)
 ## Tests  
-The goal of the test is to determine how much the compute shader helped with optimising the simulation and if it behaves as expected. For this the delta time, compute time and render time are compared between the CPU and GPU based simulation. 
+The goal of the test is to determine how much the compute shader helped with optimising the simulation and if it behaves as expected. For this the delta time is compared between the CPU and GPU based simulation. Both are also compared with the expected time complexity.
 
+First we start with the deltaTime measurements of both the CPU and GPU, for the CPU simulation, measurements of up to 1000 particles have been done, since using any more particles will result in very long recording times, and these measurements should be more than sufficient to determine if the behaviour is as expected. For the GPU simulation the same measurements have been done, but some measurements up to 10000 particles have been added, since the GPU based simulation is obviously capable of more, before reaching a similarly slow state. For each measurement, the deltaTime of exactly 500 frames were recorded. The results of the simulation are as follows:
+<figure>
+<img width="100%" alt="CPU_DeltaTime_measurement" src="https://github.com/user-attachments/assets/bcc70fb8-f72b-4bef-8a50-e6dc4af88923" />
+<figcaption>This is the caption / subtext</figcaption>
+</figure>
 
+<img width="100%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/user-attachments/assets/98175455-10da-4374-912a-0b5c050fce36" />
 
+<img width="100%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/user-attachments/assets/836945d1-8860-4647-afbd-89efe7be3ecd" />
 
+So far the behaviour seems to be mostly as expected. Some minor inconsistancies are visible in all the graphs where deltatime spikes up for a few frames, but these are likely cause by some background processes interfering with simulation computations, cause it to take slightly longer.
+
+By averaging the deltaTime over the amount of frames that the recording
 
