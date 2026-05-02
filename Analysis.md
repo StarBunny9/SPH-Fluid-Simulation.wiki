@@ -145,16 +145,21 @@ We can set the simulation parameters before we start recording the data. The par
 The goal of the test is to determine how much the compute shader helped with optimising the simulation and if it behaves as expected. For this the delta time is compared between the CPU and GPU based simulation. Both are also compared with the expected time complexity.
 
 First we start with the deltaTime measurements of both the CPU and GPU, for the CPU simulation, measurements of up to 1000 particles have been done, since using any more particles will result in very long recording times, and these measurements should be more than sufficient to determine if the behaviour is as expected. For the GPU simulation the same measurements have been done, but some measurements up to 10000 particles have been added, since the GPU based simulation is obviously capable of more, before reaching a similarly slow state. For each measurement, the deltaTime of exactly 500 frames were recorded. The results of the simulation are as follows:
-<figure>
-<img width="100%" alt="CPU_DeltaTime_measurement" src="https://github.com/user-attachments/assets/bcc70fb8-f72b-4bef-8a50-e6dc4af88923" />
-<figcaption>This is the caption / subtext</figcaption>
-</figure>
+<p align="center">
+  <img width="75%" alt="CPU_DeltaTime_measurement" src="https://github.com/user-attachments/assets/bcc70fb8-f72b-4bef-8a50-e6dc4af88923" />
+  <img width="75%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/user-attachments/assets/98175455-10da-4374-912a-0b5c050fce36" />
+  <img width="75%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/user-attachments/assets/836945d1-8860-4647-afbd-89efe7be3ecd"/></div>
+</p>
+So far the behaviour seems to be mostly as expected. The deltaTime measurements of the GPU simulation are significantly better compared to the CPU. Some minor inconsistancies are visible in all the graphs where deltatime spikes up for a few frames, but these are likely cause by some background processes interfering with simulation computations, causing it to take slightly longer.
 
-<img width="100%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/user-attachments/assets/98175455-10da-4374-912a-0b5c050fce36" />
+By averaging the deltaTime over the amount of frames that the recording took we can start to see how deltaTime scales with the particle amount for both the CPU and GPU. For the CPU we expect the deltaTime to scale quadratically with the particle amount: $O(n^2)$ and for the GPU we expect this to be a linear relationship: $O(n)$. Details on why this is the case can be read in the [Optimisation](#optimising) part of the implementation.
 
-<img width="100%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/user-attachments/assets/836945d1-8860-4647-afbd-89efe7be3ecd" />
+For showing a trendline / fit with the data we have to choose if we want anchor it to a certain value at the y-axis. In our case we do not want to do this since we expect to have a baseline deltatime, even when there aren't any particles being simulated or rendered, this way we can check if the trendline predicts the same behaviour at 0 particles. The error in the data points is the error in the averaged deltatime of each measurement. There is no uncertainty in the input variables (the particle amount) so only the error approximation in delta time due to system irregularities such as background processes matter. This would be estimated to be around 0.01 seconds maximum, looking at the deltaTime measurements from before. deviding this by the amount of frames per measurement would result in an error with a order of magnitude around $10^-5$. Which is too small to show any relevant error on the graphs, so this error will be considered irrelevant for this analysis.
+<p align="center">
+<img width="48%" alt="CPU_Average_DeltaTime" src="https://github.com/user-attachments/assets/0e660728-0ec3-4719-805f-0abd2337c11d" />
+<img width="48%" alt="GPU_Average_DeltaTime" src="https://github.com/user-attachments/assets/fcddb452-e8f0-405c-b646-db1e461012b7" />
+</p>
+Looking at the trendlines we can see that our dataset does clearly adhere to the time complexity that was expected. The CPU based simulation clearly has a quadratic complexity and the GPU based simulation clearly being linear.
 
-So far the behaviour seems to be mostly as expected. Some minor inconsistancies are visible in all the graphs where deltatime spikes up for a few frames, but these are likely cause by some background processes interfering with simulation computations, cause it to take slightly longer.
-
-By averaging the deltaTime over the amount of frames that the recording
+Another error that could potentially have meaningful information is the error in the trendline and how much it deviates from the data set on average. However, the goal was to see if our simulations time complexity behaves according to our expectations and such an error analysis will be left for another time.
 
