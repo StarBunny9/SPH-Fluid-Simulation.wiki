@@ -61,35 +61,20 @@ For a particle-based fluid simulation, I identified a few key steps to take to g
 For rendering the particles on screen, I first went with the simplest solution I could come up with. In this case I figured I could just create a Particle struct in the fragment shader consisting of the particles' position and velocity. Then creating a uniform particles array would allow me to send data to the shader. GLSL only allows creating arrays with a size up to 1000, which was fine for initial testing purposes and allowed me to draw all the particles on a single-screen-size quad, and the full fragment shader is only a few lines:
 
 ```glsl
-
 void main()
-
 {
-
     // this way the particle makes use of screen pixel coordinates instead of texcoords. makes sure particles aren't affected by screensize.
-
     vec2 screenCoords = vec2(TexCoords.x  screen.width, TexCoords.y  screen.height);
-
     FragColor = vec4(backgroundColor, 1);
-
     for(int i = 0; i < particleAmount; i++) // dont go over every particle in particles[] since that would create imaginary particles at 0.0, 0.0
-
     {
-
         if (length(particles[i].position - screenCoords) < particleRadius){ // if frag is in radius of a particle
-
             vec3 lerpedColor = mix(particleColor1, particleColor2, length(particles[i].velocity) / 200.0f); // lerp color based on the particles velocity
-
             FragColor = vec4(lerpedColor, 1);
-
             break;
-
         }
-
     }
-
 }
-
 ```
 
 Now all that is left to do is send particle positions to the shader, and it is being rendered correctly. :)
@@ -99,17 +84,11 @@ Now all that is left to do is send particle positions to the shader, and it is b
 To get the particles to behave more like a fluid, there are two calculations we still have to do. The first and most important one is to calculate the density of the fluid at each particle's location, which will allow us to calculate the pressure for each particle, such that we can move them to maximize incompressibility. To calculate the density of the fluid at a particle's location, we can look at how many particles are in close proximity to the position and at what distance they are located. To convert that information into a density, we will need something called a "smoothing kernel". A smoothing kernel gives a certain weight to a particle, based on its radius and distance to a position, giving a higher weight to particles that are closer. There are different smoothing kernel functions we can choose from which all have different qualities. For calculating the density, we choose to use the following kernel:
 
 ```math
-
 W_{\text{spiky}}(r, h) =
-
 \begin{cases}
-
 \frac{12}{\pi h^4} (h - r)^2 & 0 \le r \le h \\
-
 0 & \text{otherwise}
-
 \end{cases}
-
 ```
 
 Where $h$ is the smoothing radius of the kernel and $r$ is the distance from the kernel's position.
@@ -123,63 +102,35 @@ Using this kernel, the density is essentially smoothed out over all the particle
 Now it is easy to store all the density values at every particle's location in an array or list for easy access when calculating the pressure gradient.
 
 ```cpp
-
 float ParticleManager::CalculateDensity(const glm::vec2& location) const {
-
     float density = 0.0f;
-
     for (auto predictedPos : predictedPositions) {
-
         float influence = SmoothingKernel(smoothingRadius, glm::distance(predictedPos, location));
-
         density += influence * mass;
-
     }
-
     return density;
-
 }
-
 ```
-
 ### 3. Calculate pressure
-
 Since the pressure at a particle's position needs to guide the particle to a place where it is closer to a set target density, we will have to know how the density changes the particles' location. Similarly to how the density calculations have to take the density influence of every other particle into account, the pressure calculation has to take into account the density gradient (how the density changes) at every other particle's position. For this we can simply use the derivative of the smoothing kernel to calculate the density gradient at the particle's location when only looking at that other particle. Combining the smoothing kernel derivatives from all other particle positions gives a nice approximation of the pressure at a particle's location.
-
 ```cpp
-
 glm::vec2 ParticleManager::CalculatePressureGradient(const int& particleIndex) const {
-
     glm::vec2 pressureGradient = glm::vec2(0.0f, 0.0f);
-
     for (int i = 0; i < particleAmount; i++) {
-
         //skip over itself
-
         if (particleIndex == i) {continue;}
-
         float distance = glm::distance(predictedPositions[i], predictedPositions[particleIndex]);
-
         glm::vec2 direction{};
-
         if (distance == 0.0f) {direction = glm::normalize(predictedPositions[i] - positions[particleIndex]);}
-
         else {direction = (predictedPositions[i] - predictedPositions[particleIndex]) / distance;}
-
         float slope = SmoothingKernelDerivative(smoothingRadius, distance);
-
         float density = densities[i];
-
         float sharedPressure = CalculateSharedPressure(density, densities[particleIndex]);
 
         pressureGradient += sharedPressure  direction  slope * mass / density;
-
     }
-
     return pressureGradient;
-
 }
-
 ```
 
 ### 4. Update particle positions
@@ -187,25 +138,15 @@ glm::vec2 ParticleManager::CalculatePressureGradient(const int& particleIndex) c
 After calculating the pressure, all that is left to do is sum up all the forces that are acting on each particle and update its velocity and position accordingly: (inputForceComp is used to interact with the fluid using the mouse.)
 
 ```cpp
-
 for (int i = 0; i < particleAmount; i++) {
-
     glm::vec2 pressure = CalculatePressureGradient(i);
-
     glm::vec2 pressureComp = pressure * pressureMultiplier / densities[i];
-
     glm::vec2 inputForceComp = glm::vec2(0.0f);
-
     if (applyInputForce != 0) inputForceComp = ApplyInputForce(mousePos / texelDensity, i, inputForceRadius, inputForceStrength);
-
     glm::vec2 boundaryForceComp = CalculateBoundaryForces(i) * pressureMultiplier / densities[i];
-
     velocities[i] +=  (pressureComp + gravityComp + inputForceComp + boundaryForceComp);
-
     positions[i] += velocities[i] * deltaTime;
-
 }
-
 ```
 
 These are all the computational steps we have to do to have a minimal fluid simulation running, and it already displays some fluid-like behavior without adding viscosity, surface tension, or other frictional forces. It runs fairly smooth up to 300 particles, after which the simulation gets noticably slower.
@@ -224,7 +165,7 @@ https://github.com/user-attachments/assets/eb759d10-96dd-4bd4-9fe2-a546f34145df
 
 ### 6. Visualizing the Fluid
 
-Due to time constraints, I chose to not yet implement a nice fluid visualization. Something I would like to try in the future is to use marching squares / cubes with interpolation to render an approximate mesh of the fluid. For a 3D implementation of the fluid, I think trying out raymarching like Sebastian Lague did would also be nice, but before that, I would like to experiment with some smaller raymarching projects first.
+Due to time constraints, I chose to not yet implement a nice fluid visualization. Something I would like to try in the future is to use marching squares/cubes with interpolation to render an approximate mesh of the fluid. For a 3D implementation of the fluid, I think trying out raymarching like Sebastian Lague did would also be nice, but before that, I would like to experiment with some smaller raymarching projects first.
 
 ## Implementation discussion and conclusion
 
@@ -247,39 +188,24 @@ The Benchmarking and testing tool is relatively simple. All we need to know to t
 The output of the benchmarking tool is a CSV file in the format as follows:
 
 ```csv
-
 frame_number, deltaTime, computeTime, renderTime
-
 ```
 
 We can set the simulation parameters before we start recording the data. The parameters that have the possibility to be changed are:
-
 * Use CPU or GPU (compute shader)
-
 * Simulation steps per frame
-
 * Particle Amount
-
 * Gravity
-
 * Particle Mass
-
 * Collision Damping
-
 * Input Force Strength
-
 * Pressure Multiplier
-
 * Target Density
-
 * Smoothing Radius (in units)
-
 * Texel Density (pixels / unit)
-
 * Visual Particle Radius (in pixels)
 
 ## Tests and Analysis
-
 The goal of the test is to determine how much the compute shader helped with optimizing the simulation and if it behaves as expected. For this, the delta time is compared between the CPU- and GPU-based simulation. Both are also compared with the expected time complexity.
 
 First we start with the deltaTime measurements of both the CPU and GPU. For the CPU simulation, measurements of up to 1000 particles have been done since using any more particles will result in very long recording times, and these measurements should be more than sufficient to determine if the behavior is as expected. For the GPU simulation, the same measurements have been done, but some measurements up to 10000 particles have been added since the GPU-based simulation is obviously capable of more before reaching a similarly slow state. For each measurement, the deltaTime of exactly 500 frames was recorded. The results of the simulation are as follows:
