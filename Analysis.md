@@ -175,6 +175,7 @@ With the last graph we can clearly conclude again that the GPu based simulation 
 </p>
 Something else that is important to note is that even though the benchmark tool allows for tests with any amount of particles, the simulations start becoming overly chaotic before the framerate starts going below a certain fps (around 0,025s deltatime depending on simulation parameters) and at this point the simulation is already becomes useless. The reason for this chaos is that at a certain framerate, the velocity calculation overshoots the predicted particle position, in which case it ends up too close or far away from other particles and keeps accelerating. A solution for this would be to simply have a more stable simulation that can keep up with higher particle counts, which is something that would be a nice next step anyways.
 
+
 https://github.com/user-attachments/assets/c8a08fb8-5b1b-44ae-ab85-97ee6ef8de12
 
 ## Conclusion and next steps
