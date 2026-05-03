@@ -141,7 +141,7 @@ We can set the simulation parameters before we start recording the data. The par
 * Smoothing Radius (in units)
 * Texel Density (pixels / unit)
 * Visual Particle Radius (in pixels)
-## Tests  
+## Tests  and Analysis
 The goal of the test is to determine how much the compute shader helped with optimising the simulation and if it behaves as expected. For this the delta time is compared between the CPU and GPU based simulation. Both are also compared with the expected time complexity.
 
 First we start with the deltaTime measurements of both the CPU and GPU, for the CPU simulation, measurements of up to 1000 particles have been done, since using any more particles will result in very long recording times, and these measurements should be more than sufficient to determine if the behaviour is as expected. For the GPU simulation the same measurements have been done, but some measurements up to 10000 particles have been added, since the GPU based simulation is obviously capable of more, before reaching a similarly slow state. For each measurement, the deltaTime of exactly 500 frames were recorded. The results of the simulation are as follows:
