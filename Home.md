@@ -17,25 +17,15 @@ Since this implementation will be a particle-based simulation, it has been decid
 ### References
 
 - Lague, S. (2023, Oktober 8). Coding Adventure: Simulating Fluids [Video]. YouTube. Retrieved March 24, 2026, from https://www.youtube.com/watch?v=rSKMYc1CQHE
-
 - Lague, S (2025, Oktober 11). Coding Adventure: Simulating Smoke [Video]. YouTube. Retrieved March 24, 2026, from https://www.youtube.com/watch?v=Q78wvrQ9xsU
-
 - Müller, M. (2022, December 3). 17 - How to write an Eulerian fluid simulator with 200 lines of code [Video]. YouTube. Retrieved March 24, 2026, from https://www.youtube.com/watch?v=iKAVRgIrUOU
-
 - Müller, M & Charypar, D & Gross, M. (2003). Particle-Based Fluid Simulation for Interactive Applications. Fluid Dynamics. 2003. 154-159.
-
 - Ihmsen, Markus & Orthmann, Jens & Solenthaler, Barbara & Kolb, Andreas & Teschner, Matthias. (2014). SPH Fluids in Computer Graphics - Eurographics State-of-the-art report.
-
 - An introduction to fluid dynamics. G. K. Batchelor, F.R.S., London (Cambridge University Press), 1967. Pp. xvii, 615; Plates 24; Numerous Figures. 75s. in U.K., $13.50 in U.S.A. (1968). Quarterly Journal of the Royal Meteorological Society, 94(401), 435. https://doi.org/10.1002/qj.49709440128
-
 - Price, J. F. & Woods Hole Oceanographic Institution. (2023). Lagrangian and Eulerian representations of fluid flow [Book]. https://ocw.mit.edu/courses/res-12-001-topics-in-fluid-dynamics-fall-2024/mitres_12_001_f24_essay1_pt1.pdf
-
 - Zhang, Yuming. (2025). Fluid Simulation Analysis of Eulerian, Lagrangian, and Hybrid Approaches for Graphics and CFD Applications. Transactions on Computer Science and Intelligent Systems Research. 9. 258-263. 10.62051/6bg3ab97.
-
 - Stam, J. & Alias, Wavefront. (2003). Real-Time fluid dynamics for games. In Alias | Wavefront. Alias | wavefront. http://graphics.cs.cmu.edu/nsp/course/15-464/Fall09/papers/StamFluidforGames.pdf
-
 - Müller, M. (2007). Real Time Fluids in Games Real Time Fluids in Games [Presentation]. Retrieved May 3, 2026, from https://www.cs.ubc.ca/~rbridson/fluidsimulation/GameFluids2007.pdf
-
 - Xia, Xilin & Liang, Qiuhua. (2016). A GPU-accelerated smoothed particle hydrodynamics (SPH) model for the shallow water equations. Environmental Modelling and Software. 75. 28-43. 10.1016/j.envsoft.2015.10.002. 
 
 ## Implementation
@@ -43,17 +33,11 @@ Since this implementation will be a particle-based simulation, it has been decid
 For reasons mentioned in the research part of this article, I wanted to create a particle-based fluid simulation (Lagrangian) rather than a grid-based simulation. For the implementation of a particle-based simulation, I've mostly been trying to understand the process Sebastian Lague went through in [his video](https://www.youtube.com/watch?v=rSKMYc1CQHE). Except I wanted to try to make the fluid simulation within C++ and OpenGL rather than Unity C#. This meant I didn't have to work around unnecessary features of engines like Unity, and I believe this gave me a good basis to implement a similar feature in almost any language, tool, or platform. Making it in C++ with OpenGL allowed me to only have the necessary features and might have given me a little more control over the whole process, but it also meant I had to take care of the rendering process. Though I believe making this within unity or similar engines wouldn't have made much of a difference for the resulting implementation. A good thing to note is that this implementation will be in 2D only since I wanted to keep the scope a bit smaller, but I'd love to try and convert it to 3D later on, perhaps in my free time.
 
 For a particle-based fluid simulation, I identified a few key steps to take to get to a point where I could analyze and test. 
-
 - Render particles at different positions in a window
-
 - Estimate the density of particles in an area around each particle.
-
 - Calculate the pressure gradient at the position of each particle.
-
 - Update the position of each particle according to the pressure gradient to account for an incompressible fluid.
-
 - Optimizing the simulation
-
 - Visualizing the fluid
 
 ### 1. Render particles
