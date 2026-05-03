@@ -1,4 +1,4 @@
-# Topic: Fluid Simulation
+#Topic: Fluid Simulation: Research, Implementation, Benchmark, Tests and Analysis 
 ## Research
 When looking at tools that try to replicate fluids digitally, there are two clear main ways that these tools take to create such a feature. Depending on what the developers want to achieve with the fluid simulations, they might choose one or the other (or both). The two ways of simulating a fluid that I'm talking about are particle and grid based simulations. 
 
