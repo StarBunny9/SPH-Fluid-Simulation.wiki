@@ -146,9 +146,9 @@ The goal of the test is to determine how much the compute shader helped with opt
 
 First we start with the deltaTime measurements of both the CPU and GPU, for the CPU simulation, measurements of up to 1000 particles have been done, since using any more particles will result in very long recording times, and these measurements should be more than sufficient to determine if the behaviour is as expected. For the GPU simulation the same measurements have been done, but some measurements up to 10000 particles have been added, since the GPU based simulation is obviously capable of more, before reaching a similarly slow state. For each measurement, the deltaTime of exactly 500 frames were recorded. The results of the simulation are as follows:
 <p align="center">
-  <img width="75%" alt="CPU_DeltaTime_measurement" src="https://github.com/user-attachments/assets/bcc70fb8-f72b-4bef-8a50-e6dc4af88923" />
-  <img width="75%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/user-attachments/assets/98175455-10da-4374-912a-0b5c050fce36" />
-  <img width="75%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/user-attachments/assets/836945d1-8860-4647-afbd-89efe7be3ecd"/></div>
+  <img width="95%" alt="CPU_DeltaTime_measurement" src="https://github.com/user-attachments/assets/bcc70fb8-f72b-4bef-8a50-e6dc4af88923" />
+  <img width="95%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/user-attachments/assets/98175455-10da-4374-912a-0b5c050fce36" />
+  <img width="95%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/user-attachments/assets/836945d1-8860-4647-afbd-89efe7be3ecd"/></div>
 </p>
 So far the behaviour seems to be mostly as expected. The deltaTime measurements of the GPU simulation are significantly better compared to the CPU. Some minor inconsistancies are visible in all the graphs where deltatime spikes up for a few frames, but these are likely cause by some background processes interfering with simulation computations, causing it to take slightly longer.
 
@@ -174,7 +174,6 @@ With the last graph we can clearly conclude again that the GPU based simulation 
 <img width="80%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/user-attachments/assets/ce9159ae-dab6-4aef-9e89-2a06a5474943" />
 </p>
 Something else that is important to note is that even though the benchmark tool allows for tests with any amount of particles, the simulations start becoming overly chaotic before the framerate starts going below a certain fps (around 0,025s deltatime depending on simulation parameters) and at this point the simulation is already becomes useless. The reason for this chaos is that at a certain framerate, the velocity calculation overshoots the predicted particle position, in which case it ends up too close or far away from other particles and keeps accelerating. A solution for this would be to simply have a more stable simulation that can keep up with higher particle counts, which is something that would be a nice next step anyways.
-
 
 https://github.com/user-attachments/assets/c8a08fb8-5b1b-44ae-ab85-97ee6ef8de12
 
