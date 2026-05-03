@@ -196,15 +196,15 @@ First we start with the deltaTime measurements of both the CPU and GPU. For the 
 
 <p align="center">
 
-  <img width="95%" alt="CPU_DeltaTime_measurement" src="https://github.com/user-attachments/assets/bcc70fb8-f72b-4bef-8a50-e6dc4af88923" />
+  <img width="95%" alt="CPU_DeltaTime_measurement" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPU_DeltaTime_measurement.png" />
 
-  <img width="95%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/user-attachments/assets/98175455-10da-4374-912a-0b5c050fce36" />
+  <img width="95%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_DeltaTime_Measurement1.png" />
 
-  <img width="95%" alt="GPU_DeltaTime_Measurement2" src="[https://github.com/user-attachments/assets/836945d1-8860-4647-afbd-89efe7be3ecd"/></div>](https://github.com/user-attachments/assets/836945d1-8860-4647-afbd-89efe7be3ecd%22/%3E%3C/div%3E)
+  <img width="95%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_DeltaTime_Measurement2.png"/>
 
 </p>
 
-So far the behavior seems to be mostly as expected. The deltaTime measurements of the GPU simulation are significantly better compared to the CPU. Some minor inconsistencies are visible in all the graphs where deltatime spikes up for a few frames, but these are likely caused by some background processes interfering with simulation computations, causing it to take slightly longer. 
+So far the behavior seems to be mostly as expected. The deltaTime measurements of the GPU simulation are significantly better compared to the CPU. Some minor inconsistencies are visible in all the graphs where deltatime spikes up for a few frames, but these are likely caused by some background processes interfering with simulation computations, causing it to take slightly longer. Additionally, the measurements for 100 to 1000 particles on the GPU seem to be a lot more spiky and inconsistant than the other measurements. But it is important to note that the order of magnitide of the vertical axis is smaller than in the other graphs, making it look like the measurements are more spiky. The graphs are also overlapping with each other, that is because the difference in deltatime between measurements is the same order of magnitide as the inconsistencies in the measurements.
 
 By averaging the deltaTime over the amount of frames that the recording took, we can start to see how deltaTime scales with the particle amount for both the CPU and GPU. For the CPU we expect the deltaTime to scale quadratically with the particle amount, $O(n^2)$, and for the GPU we expect this to be a linear relationship, $O(n)$. Details on why this is the case can be read in the optimization part of the implementation.
 
@@ -212,17 +212,17 @@ For showing a trendline / fit with the data, we have to choose if we want to anc
 
 <p align="center">
 
-<img width="48%" alt="CPU_Average_DeltaTime" src="https://github.com/user-attachments/assets/09cba470-7e71-42cb-ad20-0ba8e706c3a5" />
+<img width="48%" alt="CPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPU_Average_DeltaTime.png" />
 
-<img width="48%" alt="GPU_Average_DeltaTime" src="https://github.com/user-attachments/assets/fcddb452-e8f0-405c-b646-db1e461012b7" />
+<img width="48%" alt="GPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_Average_DeltaTime.png" />
 
 </p>
 
 Looking at the trendlines, we can see that our datasets clearly adhere to the time complexities that were expected. The CPU-based simulation clearly has a quadratic complexity, and the GPU-based simulation clearly adheres to a linear complexity. This essentially confirms our hypothesis, and the goal of this analysis has already been achieved. Though there are still some things to look at and note.
 
-Firstly, the values of the CPU trendline are calculated to be $y = 1,159 \times 10^{-7} n^2 + 9,4608 \times 10^{-6} n - 6,8123 \times 10^{-4}$, according to the quadratic formula $y = a x^2 + b x - c$. It was expected for $c$ to have a small positive value because there will always be a baseline deltatime even without particles being computed and rendered. The trendline instead suggests it should be negative. This difference could mostly just be explained as a regression artifact (the calculation that determines the trendline formula) and only should be looked into more when analyzing performance when there are almost no particles. The value of $9,4608 \times 10^{-6}$ could most likely be explained by all the calculations that are done once per particle, since it only scales with the particle amount linearly. These are the calculations, such as velocity and position updates, that need to happen every frame, but this value is insignificant compared to $a = 1,159 /times 10^{-7}$ at higher particle counts. The meaning of this exact value is unknown to me and is most likely just a combination of all the computation time necessary for the particle density and pressure calculations.
+Firstly, the values of the CPU trendline are calculated to be $y = 1,159 \times 10^{-7} n^2 + 9,4608 \times 10^{-6} n - 6,8123 \times 10^{-4}$, according to the quadratic formula $y = a x^2 + b x - c$. It was expected for $c$ to have a small positive value because there will always be a baseline deltatime even without particles being computed and rendered. The trendline instead suggests it should be negative. This difference could mostly just be explained as a regression artifact (the calculation that determines the trendline formula) and only should be looked into more when analyzing performance when there are almost no particles. The value of $9,4608 \times 10^{-6}$ could most likely be explained by all the calculations that are done once per particle, since it only scales with the particle amount linearly. These are the calculations, such as velocity and position updates, that need to happen every frame, but this value is insignificant compared to $a = 1,159 \times 10^{-7}$ at higher particle counts. The meaning of this exact value is unknown to me and is most likely just a combination of all the computation time necessary for the particle density and pressure calculations.
 
-The values of the GPU trendline are calculated to be $y = 5,6683 \times 10^{-6} n - 1,5029 \times 10^{-3}$, according to the linear formula $y = a x - b$. Similar to how $c$ was negative for the CPU trendline, $b$ is also negative for the GPU trendline formula, and the same logic applies here. Since the time complexity has been reduced by a factor of the particle amount $n$, the biggest factor is only $a = 5,6683 /times 10^{-6} n$ which is also just a combination of all the computation time necessary for the particle density and pressure calculations, except these calculations now run in parallel.
+The values of the GPU trendline are calculated to be $y = 5,6683 \times 10^{-6} n - 1,5029 \times 10^{-3}$, according to the linear formula $y = a x - b$. Similar to how $c$ was negative for the CPU trendline, $b$ is also negative for the GPU trendline formula, and the same logic applies here. Since the time complexity has been reduced by a factor of the particle amount $n$, the biggest factor is only $a = 5,6683 \times 10^{-6} n$ which is also just a combination of all the computation time necessary for the particle density and pressure calculations, except these calculations now run in parallel.
 
 Something to note, which is barely visible in the GPU data set, is the slight change in slope between the first 10 data points (between 100 and 1000 particles) and the other data points (up to 10000 particles). This could potentially be explained by the fact that the GPU computes all the particles in parallel only in theory. At a certain point the GPU still can't run any more compute processes in parallel and needs to take its time to compute some particles at a later moment, and the amount at which it has to do this grows slightly with the amount of particles. The effect of this would probably be even more visible with more data points, but this is not important for this analysis and could be researched later on.
 
@@ -232,7 +232,7 @@ With the last graph, we can clearly conclude again that the GPU-based simulation
 
 <p align="center">
 
-<img width="80%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/user-attachments/assets/ce9159ae-dab6-4aef-9e89-2a06a5474943" />
+<img width="80%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPUvsGPU_Average_DeltaTime.png" />
 
 </p>
 
