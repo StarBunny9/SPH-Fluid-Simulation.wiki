@@ -272,7 +272,7 @@ We will be measuring the deltatime with various smoothing radii between 0.1 and 
 
 <img width="95%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
 </p>
-From this data it is pretty clear that deltatime and the time complexity aren't dependant on the smoothing radius of the smoothing kernel, which what was expected. Though this should be tested again once there is a proper region-based algorithm to test 
+From this data it is pretty clear that deltatime and the time complexity aren't dependant on the smoothing radius of the smoothing kernel, which what was expected. Though this should be tested again once there is a proper region-based algorithm to test. 
 
 Something else that is important to note is that even though the benchmark tool allows for tests with any amount of particles, the simulations start becoming overly chaotic before the framerate starts going below a certain fps (around 0.025s deltatime depending on simulation parameters), and at this point the simulation already becomes useless. The reason for this chaos is that at a certain framerate, the velocity calculation overshoots the predicted particle position, in which case it ends up too close or far away from other particles and keeps accelerating. A solution for this would be to simply have a more stable simulation that can keep up with higher particle counts, which is something that would be a nice next step anyways.
 
