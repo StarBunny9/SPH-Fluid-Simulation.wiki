@@ -171,7 +171,7 @@ The compute shader allows the same simulation to run smoothly (looking at both f
 
 https://github.com/user-attachments/assets/eb759d10-96dd-4bd4-9fe2-a546f34145df
 
-Figure 2: Recording of a 3000 particles fluid simulation, running on the GPU.
+Figure 2: Recording of a 2500 particles fluid simulation, running on the GPU.
 
 ### 6. Visualizing the Fluid
 
