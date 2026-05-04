@@ -12,7 +12,7 @@ The reason to choose a particle approach rather than a grid-based approach is th
 
 An obvious problem with both techniques is that the resolution or quality you want to run the simulation at heavily affects rendering times. As you increase the particle amount or grid size, it takes more and more time to compute the next state of the simulation. For a particle simulation every particle has to be compared with every other particle to determine the next simulation state. So the computation time scales quadratically with every particle that you add, which is $O(n^2)$ for both 2D and 3D simulations, where n is the amount of particles. For a grid-based simulation this is similar, since if you want to add grid cells to the simulation, you need to add a whole row, column, or slice (slice for 3D). meaning that if your resolutions in each direction are in the same order of magnitude, the simulation time will scale quadratically, $O(n^2)$, in 2D or cubically, $O(n^3)$, in 3D, where n is the amount of grid cells per simulation axis.
 
-Since this implementation will be a particle-based simulation, it has been decided to do more research about possible optimizations only in that field. There are several ways of lowering the time complexity to make simulations more scalable. Approaches that have the most effect on compute times are parallel processing and spatial lookup algorithms. For parallel processing it is possible to run the simulation on the GPU instead of the CPU, using compute shaders, theoretically lowering the time complexity with a factor $n$. Depending on what spatial lookup algorithms are used, the time complexity can be lowered by only doing calculations with neighboring particles. This can decrease the time complexity for said calculations (from $O(n)$ to $O(\log(n))$ when using a quadtree algorithm (Xia, Xilin & Liang, 2016) or $O(1)$ when using spatial hashing (Müller, 2007).
+Since this implementation will be a particle-based simulation, it has been decided to do more research about possible optimizations only in that field. There are several ways of lowering the time complexity to make simulations more scalable. Approaches that have the most effect on compute times are parallel processing and spatial optimization data structure algorithms. For parallel processing it is possible to run the simulation on the GPU instead of the CPU, using compute shaders, theoretically lowering the time complexity with a factor $n$. Depending on what spatial optimization data structure algorithms are used, the time complexity can be lowered by only doing calculations with neighboring particles. This can decrease the time complexity for said calculations (from $O(n)$ to $O(\log(n))$ when using a quadtree algorithm (Xia, Xilin & Liang, 2016) or $O(1)$ when using spatial hashing (Müller, 2007).
 
 ### References
 
@@ -215,9 +215,9 @@ We can set the simulation parameters before we start recording the data. The par
 The goal of the test is to determine how much the compute shader helped with optimizing the simulation and if it behaves as expected. For this, the delta time is compared between the CPU- and GPU-based simulation. Both are also compared with the expected time complexity. Additionally, we also want to know if any other simulation parameters have any influence on the deltatime of the simulation, mainly the Smoothing radius of the particles.
 
 It is important to note that these test were performed using a personal computer with the following specs:
-* CPU:
-* GPU:
-* RAM:
+* CPU: AMD Ryzen 7 3800X
+* GPU: AMD Radeon RX 5700 XT
+* RAM: 16 GB 3200 MHz DDR4
 During the measurement the personal computer had a minimal amount of background tasks running.
 
 First we start with the deltaTime measurements of both the CPU and GPU. For the CPU simulation, measurements of up to 1000 particles have been done since using any more particles will result in very long recording times, and these measurements should be more than sufficient to determine if the behavior is as expected. For the GPU simulation, the same measurements have been done, but some measurements up to 10000 particles have been added since the GPU-based simulation is obviously capable of more before reaching a similarly slow state. For each measurement, the deltaTime of exactly 500 frames was recorded. The results of the simulation are as follows:
@@ -264,15 +264,18 @@ With the last graph, we can clearly conclude again that the GPU-based simulation
 
 </p>
 
-Then our second test will be if the smoothing radius of the smoothing kernel of the particles will have an effect on the deltatime of the simulation. It is expected that without any spatial optimizations that are dependant in the smoothing radius, to limit the amount of calculations per particle, the smoothing radius should not have an influence on the deltatime and time complexity. Since we do not have any spatial optimization yet, we indeed expect this to not have any influence on the deltatime of the simulation.
+Then our second test will be if the smoothing radius of the smoothing kernel of the particles will have an effect on the deltatime of the simulation. It is expected that without any spatial optimization data structure that are dependant in the smoothing radius, to limit the amount of calculations per particle, the smoothing radius should not have an influence on the deltatime and time complexity. Since we do not have any spatial optimization data structure yet, we indeed expect this to not have any influence on the deltatime of the simulation.
 
 We will be measuring the deltatime with various smoothing radii between 0.1 and 1 units, for a GPU particle simulation at 10000 particles. Similarly to the other measurements, the results will also be averaged over the amount of measured frames so there more clear relation visible between deltatime and the smoothing radius. 
 <p align="center">
-<img width="95%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusTest.png" />
+<img width="95%" alt="SmoothingRadiusTest" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusTest.png" />
 
-<img width="95%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
+<img width="95%" alt="SmoothingRadiusAverage" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
 </p>
-From this data it is pretty clear that deltatime and the time complexity aren't dependant on the smoothing radius of the smoothing kernel, which what was expected. Though this should be tested again once there is a proper region-based algorithm to test. 
+
+The inconsistancies in the deltatime measurements are again due to background processes on computer. Except this time, after averaging these inconsistencies over the amount of frames that were measured, the error in the average deltatime is still visible on the graph due to the data points' proximity in deltatime.
+
+From this data it is pretty clear that deltatime and the time complexity aren't dependant on the smoothing radius of the smoothing kernel, which is what was expected. Though this should be tested again once there is a proper spatial optimization data structure algorithm to test. 
 
 Something else that is important to note is that even though the benchmark tool allows for tests with any amount of particles, the simulations start becoming overly chaotic before the framerate starts going below a certain fps (around 0.025s deltatime depending on simulation parameters), and at this point the simulation already becomes useless. The reason for this chaos is that at a certain framerate, the velocity calculation overshoots the predicted particle position, in which case it ends up too close or far away from other particles and keeps accelerating. A solution for this would be to simply have a more stable simulation that can keep up with higher particle counts, which is something that would be a nice next step anyways.
 
@@ -280,7 +283,7 @@ https://github.com/user-attachments/assets/c8a08fb8-5b1b-44ae-ab85-97ee6ef8de12
 
 ## Conclusion and next steps
 
-After analyzing the collected data from both the CPU-based fluid simulation and GPU-based fluid simulation, it is easy to say that using a GPU-based simulation works a lot faster in any case, and there is no reason to still use a CPU-based simulation. 
+After analyzing the collected data from both the CPU-based fluid simulation and GPU-based fluid simulation, it is easy to say that using a GPU-based simulation works a lot faster in any case, and there is no reason to still use a CPU-based simulation. Additionally, the smoothing radius of the smoothing kernel used for the density calculations does not seem to have an effect on the computation time for a simulation without a spatial optimization data structure.
 
 With that being said, there are also still some clear improvements that can be made. One important one would be to optimize the simulation further using a region-based algorithm such that particles don't have to check with every other particle, significantly lowering the time complexity of the fluid simulation depending on what type of optimization is implemented, one of which could be a quadtree algorithm that would lower the lookup time complexity to $O(log(n))$. Another method called spatial hashing could lower the lookup time complexity to $O(1)$, which would likely be the best option for this simulation.
 
