@@ -136,6 +136,7 @@ for (int i = 0; i < particleAmount; i++) {
 These are all the computational steps we have to do to have a minimal fluid simulation running, and it already displays some fluid-like behavior without adding viscosity, surface tension, or other frictional forces. It runs fairly smooth up to 300 particles, after which the simulation gets noticably slower.
 
 https://github.com/user-attachments/assets/3f1bc620-23b8-4684-960f-cdceb66baea6
+
 Figure 1: Recording of a 300 particles fluid simulation, running on the CPU.
 
 ### 5. Optimizing
@@ -169,6 +170,7 @@ void main()
 The compute shader allows the same simulation to run smoothly (looking at both fps and simulation stability) up to about 2500 particles and displays the exact same fluid behavior as the CPU implementation. Though, the already existing fluid dynamics are now even more clear:
 
 https://github.com/user-attachments/assets/eb759d10-96dd-4bd4-9fe2-a546f34145df
+
 Figure 2: Recording of a 3000 particles fluid simulation, running on the GPU.
 
 ### 6. Visualizing the Fluid
