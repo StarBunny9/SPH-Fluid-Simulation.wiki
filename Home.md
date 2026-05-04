@@ -136,6 +136,7 @@ for (int i = 0; i < particleAmount; i++) {
 These are all the computational steps we have to do to have a minimal fluid simulation running, and it already displays some fluid-like behavior without adding viscosity, surface tension, or other frictional forces. It runs fairly smooth up to 300 particles, after which the simulation gets noticably slower.
 
 https://github.com/user-attachments/assets/3f1bc620-23b8-4684-960f-cdceb66baea6
+Figure 1: Recording of a 300 particles fluid simulation, running on the CPU.
 
 ### 5. Optimizing
 
@@ -168,6 +169,7 @@ void main()
 The compute shader allows the same simulation to run smoothly (looking at both fps and simulation stability) up to about 2500 particles and displays the exact same fluid behavior as the CPU implementation. Though, the already existing fluid dynamics are now even more clear:
 
 https://github.com/user-attachments/assets/eb759d10-96dd-4bd4-9fe2-a546f34145df
+Figure 2: Recording of a 3000 particles fluid simulation, running on the GPU.
 
 ### 6. Visualizing the Fluid
 
@@ -224,12 +226,14 @@ First we start with the deltaTime measurements of both the CPU and GPU. For the 
 
 <p align="center">
 
-  <img width="95%" alt="CPU_DeltaTime_measurement" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPU_DeltaTime_measurement.png" />
+  <img width="99%" alt="CPU_DeltaTime_measurement" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPU_DeltaTime_measurement.png" />
+Figure 3: deltatime measurements for various amounts of particles, running on the CPU.
 
-  <img width="95%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_DeltaTime_Measurement1.png" />
+  <img width="99%" alt="GPU_DeltaTime_Measurement1" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_DeltaTime_Measurement1.png" />
+Figure 4: deltatime measurements for various amounts of particles, running on the GPU.
 
-  <img width="95%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_DeltaTime_Measurement2.png"/>
-
+  <img width="99%" alt="GPU_DeltaTime_Measurement2" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_DeltaTime_Measurement2.png"/>
+Figure 5: deltatime measurements for various amounts of particles, running on the GPU.
 </p>
 
 So far the behavior seems to be mostly as expected. The deltaTime measurements of the GPU simulation are significantly better compared to the CPU. Some minor inconsistencies are visible in all the graphs where deltatime spikes up for a few frames, but these are likely caused by some background processes interfering with simulation computations, causing it to take slightly longer. Additionally, the measurements for 100 to 1000 particles on the GPU seem to be a lot more spiky and inconsistant than the other measurements. But it is important to note that the order of magnitide of the vertical axis is smaller than in the other graphs, making it look like the measurements are more spiky. The graphs are also overlapping with each other, that is because the difference in deltatime between measurements is the same order of magnitide as the inconsistencies in the measurements.
@@ -245,6 +249,8 @@ For showing a trendline / fit with the data, we have to choose if we want to anc
 <img width="48%" alt="GPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/GPU_Average_DeltaTime.png" />
 
 </p>
+Figure 6: plotted data displaying average deltatime measurements for various amounts of particles, running on the CPU.
+Figure 7: plotted data displaying average deltatime measurements for various amounts of particles, running on the GPU.
 
 Looking at the trendlines, we can see that our datasets clearly adhere to the time complexities that were expected. The CPU-based simulation clearly has a quadratic complexity, and the GPU-based simulation clearly adheres to a linear complexity. This essentially confirms our hypothesis, and the goal of this analysis has already been achieved. Though there are still some things to look at and note.
 
@@ -263,6 +269,7 @@ With the last graph, we can clearly conclude again that the GPU-based simulation
 <img width="80%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPUvsGPU_Average_DeltaTime.png" />
 
 </p>
+Figure 8: average deltatime measurements for various amounts of particles, both on the CPU and GPU for comparison.
 
 Then our second test will be if the smoothing radius of the smoothing kernel of the particles will have an effect on the deltatime of the simulation. It is expected that without any spatial optimization data structure that are dependant in the smoothing radius, to limit the amount of calculations per particle, the smoothing radius should not have an influence on the deltatime and time complexity. Since we do not have any spatial optimization data structure yet, we indeed expect this to not have any influence on the deltatime of the simulation.
 
@@ -272,6 +279,8 @@ We will be measuring the deltatime with various smoothing radii between 0.1 and 
 
 <img width="95%" alt="SmoothingRadiusAverage" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
 </p>
+Figure 9: deltatime measurements for various smoothing radii, running on the GPU.
+Figure 10: plotted data displaying average deltatime measurements for various smoothing radii, running on the GPU.
 
 The inconsistancies in the deltatime measurements are again due to background processes on computer. Except this time, after averaging these inconsistencies over the amount of frames that were measured, the error in the average deltatime is still visible on the graph due to the data points' proximity in deltatime.
 
