@@ -165,7 +165,7 @@ void main()
 }
 ```
 
-The compute shader allows the same simulation to run smoothly up to about 2500 particles and displays the exact same fluid behavior as the CPU implementation. Though, the already existing fluid dynamics are now even clearer:
+The compute shader allows the same simulation to run smoothly (looking at both fps and simulation stability) up to about 2500 particles and displays the exact same fluid behavior as the CPU implementation. Though, the already existing fluid dynamics are now even more clear:
 
 https://github.com/user-attachments/assets/eb759d10-96dd-4bd4-9fe2-a546f34145df
 
