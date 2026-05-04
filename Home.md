@@ -141,7 +141,29 @@ https://github.com/user-attachments/assets/3f1bc620-23b8-4684-960f-cdceb66baea6
 
 #### Compute Shader
 
-Compute shaders essentially allow computations to run in parallel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly, the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$. To implement the compute shader, we have to port all our C++ code to GLSL and set up some buffers for the shader to read and write particle information to. Porting the code turned out to be fairly easy due to GLSL being similar in structure to C++. Setting up the buffers and compute shader dispatch took some more time to figure out but eventually worked without any major issues. Something important to note is that I decided to use a multipass compute shader setup so I could easily make sure that the density buffers had all the updated densities before calculating the pressure. I am not sure if there is a more efficient or easy way to do that, but this is what worked surprisingly well and easily.
+Compute shaders essentially allow computations to run in parallel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly, the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$. To implement the compute shader, we have to port all our C++ code to GLSL and set up some buffers for the shader to read and write particle information to. Porting the code turned out to be fairly easy due to GLSL being similar in structure to C++. Setting up the buffers and compute shader dispatch took some more time to figure out but eventually worked without any major issues. Something important to note is that I decided to use a multipass compute shader setup so I could easily make sure that the density buffers had all the updated densities before calculating the pressure. I am not sure if there is a more efficient or easy way to do that, but this is what worked surprisingly well and easily. Additionally I had to change the way particles are rendered since I wanted to render more than 1000 particles. Instead of drawing all the particles in a single draw call on one screen-space quad, I can simply draw every particle separately by moving around a quad at a prefered size. For this I determine the position of the quad in the vertex shader:
+```glsl
+void main()
+{
+    float particlePosX = 2.0f * aPos.x * particleRadius / screenSize.x + particlePosition.x;
+    float particlePosY = 2.0f * aPos.y * particleRadius / screenSize.y + particlePosition.y;
+    gl_Position = vec4(particlePosX, particlePosY, 0.0, 1.0);
+    TexCoords = aTexCoords;
+}
+```
+And then I just render a circle on the quad in the fragment shader:
+```glsl
+void main()
+{
+    FragColor = vec4(1,1,1,0);
+    vec2 middleCoords = vec2(TexCoords.x - 0.5f, TexCoords.y - 0.5f);
+    if (length(middleCoords) < 0.45f){
+        vec3 lerpedColor = mix(particleColor1, particleColor2, length(Velocity) / 5.0f); // lerp color based on the particles velocity
+        FragColor = vec4(lerpedColor, 1);
+    }
+    if (FragColor.a == 0) {discard;}
+}
+```
 
 The compute shader allows the same simulation to run smoothly up to about 2500 particles and displays the exact same fluid behavior as the CPU implementation. Though, the already existing fluid dynamics are now even clearer:
 
@@ -190,7 +212,13 @@ We can set the simulation parameters before we start recording the data. The par
 * Visual Particle Radius (in pixels)
 
 ## Tests and Analysis
-The goal of the test is to determine how much the compute shader helped with optimizing the simulation and if it behaves as expected. For this, the delta time is compared between the CPU- and GPU-based simulation. Both are also compared with the expected time complexity.
+The goal of the test is to determine how much the compute shader helped with optimizing the simulation and if it behaves as expected. For this, the delta time is compared between the CPU- and GPU-based simulation. Both are also compared with the expected time complexity. Additionally, we also want to know if any other simulation parameters have any influence on the deltatime of the simulation, mainly the Smoothing radius of the particles.
+
+It is important to note that these test were performed using a personal computer with the following specs:
+* CPU:
+* GPU:
+* RAM:
+During the measurement the personal computer had a minimal amount of background tasks running.
 
 First we start with the deltaTime measurements of both the CPU and GPU. For the CPU simulation, measurements of up to 1000 particles have been done since using any more particles will result in very long recording times, and these measurements should be more than sufficient to determine if the behavior is as expected. For the GPU simulation, the same measurements have been done, but some measurements up to 10000 particles have been added since the GPU-based simulation is obviously capable of more before reaching a similarly slow state. For each measurement, the deltaTime of exactly 500 frames was recorded. The results of the simulation are as follows:
 
@@ -235,6 +263,10 @@ With the last graph, we can clearly conclude again that the GPU-based simulation
 <img width="80%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPUvsGPU_Average_DeltaTime.png" />
 
 </p>
+
+Then our second test will be if the Smoothing Radius of the particles will have an effect on the deltatime of the simulation. It is expected that without any spatial optimizations that are dependant in the smoothing radius, to limit the amount of calculations per particle, the smoothing radius should not have an influence on the deltatime and time complexity. Since we do not have any spatial optimization yet, we indeed expect this to not have any influence on the deltatime of the simulation.
+
+We will be measuring the deltatime with various smoothing radii for a GPU particle Simulation at 10000 particles. Similarly to the other measurements, we will also average the results over the amount of measured frames so we can see a more clear relation between deltatime and the smoothing radius. 
 
 Something else that is important to note is that even though the benchmark tool allows for tests with any amount of particles, the simulations start becoming overly chaotic before the framerate starts going below a certain fps (around 0.025s deltatime depending on simulation parameters), and at this point the simulation already becomes useless. The reason for this chaos is that at a certain framerate, the velocity calculation overshoots the predicted particle position, in which case it ends up too close or far away from other particles and keeps accelerating. A solution for this would be to simply have a more stable simulation that can keep up with higher particle counts, which is something that would be a nice next step anyways.
 
