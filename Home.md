@@ -287,13 +287,13 @@ Then our second test will be if the smoothing radius of the smoothing kernel of 
 We will be measuring the deltatime with various smoothing radii between 0.1 and 1 units, for a GPU particle simulation at 10000 particles. Similarly to the other measurements, the results will also be averaged over the amount of measured frames so there more clear relation visible between deltatime and the smoothing radius. 
 <p align="center">
 <img width="95%" alt="SmoothingRadiusTest" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusTest.png" />
-
 Figure 10: deltatime measurements for various smoothing radii, running on the GPU.
 
 <img width="95%" alt="SmoothingRadiusAverage" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
+Figure 11: plotted data displaying average deltatime measurements for various smoothing radii, running on the GPU.
 </p>
 
-Figure 11: plotted data displaying average deltatime measurements for various smoothing radii, running on the GPU.
+
 
 The inconsistancies in the deltatime measurements in figure 10 are again due to background processes on computer. Except this time, after averaging these inconsistencies over the amount of frames that were measured, the error in the average deltatime is still visible on the graph in figure 11 due to the data points' proximity in deltatime.
 
