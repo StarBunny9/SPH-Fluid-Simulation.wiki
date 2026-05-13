@@ -276,7 +276,7 @@ With the last graph, we can clearly conclude again that the GPU-based simulation
 
 <p align="center">
 
-<img width="80%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPUvsGPU_Average_DeltaTime.png" />
+<img width="98%" alt="CPUvsGPU_Average_DeltaTime" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/CPUvsGPU_Average_DeltaTime.png" />
 
 </p>
 Figure 9: average deltatime measurements for various amounts of particles, both on the CPU and GPU for comparison.
@@ -286,10 +286,10 @@ Then our second test will be if the smoothing radius of the smoothing kernel of 
 
 We will be measuring the deltatime with various smoothing radii between 0.1 and 1 units, for a GPU particle simulation at 10000 particles. Similarly to the other measurements, the results will also be averaged over the amount of measured frames so there more clear relation visible between deltatime and the smoothing radius. 
 <p align="center">
-<img width="95%" alt="SmoothingRadiusTest" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusTest.png" />
+<img width="98%" alt="SmoothingRadiusTest" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusTest.png" />
 Figure 10: deltatime measurements for various smoothing radii, running on the GPU.
 
-<img width="95%" alt="SmoothingRadiusAverage" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
+<img width="98%" alt="SmoothingRadiusAverage" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
 Figure 11: plotted data displaying average deltatime measurements for various smoothing radii, running on the GPU.
 </p>
 
