@@ -288,9 +288,10 @@ We will be measuring the deltatime with various smoothing radii between 0.1 and 
 <p align="center">
 <img width="95%" alt="SmoothingRadiusTest" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusTest.png" />
 
+Figure 10: deltatime measurements for various smoothing radii, running on the GPU.
+
 <img width="95%" alt="SmoothingRadiusAverage" src="https://github.com/MrPancaked/SPH-Fluid-Simulation/blob/main/Graphs%20and%20Images/SmoothingRadiusAverages.png" />
 </p>
-Figure 10: deltatime measurements for various smoothing radii, running on the GPU.
 
 Figure 11: plotted data displaying average deltatime measurements for various smoothing radii, running on the GPU.
 
