@@ -228,6 +228,7 @@ It is important to note that these test were performed using a personal computer
 * CPU: AMD Ryzen 7 3800X
 * GPU: AMD Radeon RX 5700 XT
 * RAM: 16 GB 3200 MHz DDR4
+
 During the measurement the personal computer had a minimal amount of background tasks running.
 
 ### Test and Analysis 1
