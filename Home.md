@@ -143,7 +143,62 @@ Figure 1: Recording of a 300 particles fluid simulation, running on the CPU.
 
 #### Compute Shader
 
-Compute shaders essentially allow computations to run in parallel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly, the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$. To implement the compute shader, we have to port all our C++ code to GLSL and set up some buffers for the shader to read and write particle information to. Porting the code turned out to be fairly easy due to GLSL being similar in structure to C++. Setting up the buffers and compute shader dispatch took some more time to figure out but eventually worked without any major issues. Something important to note is that I decided to use a multipass compute shader setup so I could easily make sure that the density buffers had all the updated densities before calculating the pressure. I am not sure if there is a more efficient or easy way to do that, but this is what worked surprisingly well and easily. Additionally I had to change the way particles are rendered since I wanted to render more than 1000 particles. Instead of drawing all the particles in a single draw call on one screen-space quad, I can simply draw every particle separately by moving around a quad at a prefered size. For this I determine the position of the quad in the vertex shader:
+Compute shaders essentially allow computations to run in parallel, meaning that instead of having to compute every single particle after each other, we can calculate all the particles at the same time (not exactly at the same time but close enough). This will speed up the simulation by the order of magnitude of the amount of particles. Sadly, the compute shader doesn't free us of the expensive density calculation where the particle gets checked against every other particle. This effectively means we reduce computation time by $n$, meaning that the O notation will be of scale $O(n)$ instead of $O(n^2)$. To implement the compute shader, we have to port all our C++ code to GLSL and set up some buffers for the shader to read and write particle information to. Porting the code turned out to be fairly easy due to GLSL being similar in structure to C++.
+The CalculatePressureGradient function looks almost identical:
+```glsl
+vec2  CalculatePressureGradient(in uint particleIndex, in uint particleAmount){
+    vec2 pressureGradient = vec2(0.0f,0.0f);
+    for (int i = 0; i < particleAmount; i++) {
+        if (particleIndex == i) {continue;}
+        float dist = distance(predictedPositions[i], predictedPositions[particleIndex]);
+        vec2 direction = vec2(0.0f,0.0f);
+        float f_particleIndex = float(particleIndex);
+        if (dist == 0.0f) {direction = vec2(rand(positions[particleIndex] * f_particleIndex), rand(positions[particleIndex] * -f_particleIndex));}
+        else {direction = (predictedPositions[i] - predictedPositions[particleIndex]) / dist;}
+        float slope = SmoothingKernelDerivative(smoothingRadius, dist);
+        float density = densities[i];
+        float sharedPressure = CalculateSharedPressure(density, densities[particleIndex]);
+
+        pressureGradient += sharedPressure * direction * slope * mass / density;
+    }
+    return pressureGradient;
+}
+```
+Setting up the buffers and compute shader dispatch took some more time to figure out but eventually worked without any major issues. Something important to note is that I decided to use a multipass compute shader setup so I could easily make sure that the density buffers had all the updated densities before calculating the pressure. I am not sure if there is a more efficient or easy way to do that, but this is what worked well and easily.
+```cpp
+void ComputeParticleManager::UpdateParticles(Shader& computeShader) {
+    computeShader.use();
+    SetBoundaries();
+    ChangeParticleAmount();
+    //predictedPos pass
+    computeShader.setInt("pass", 0);
+    glDispatchCompute(particleAmount, 1, 1);
+    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+    //calculate density pass
+    computeShader.setInt("pass", 1);
+    glDispatchCompute(particleAmount, 1, 1);
+    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+    //pressure Gradient pass
+    computeShader.setInt("pass", 2);
+    glDispatchCompute(particleAmount, 1, 1);
+    glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+    //fetch buffer data back to cpu
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, positionBuffer);
+    glm::vec2* ptr = (glm::vec2*)glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_ONLY);
+    if (ptr) {
+        memcpy(positions.data(), ptr,particleAmount * sizeof(glm::vec2));
+        glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
+    }
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, velocityBuffer);
+    ptr = (glm::vec2*)glMapBuffer(GL_SHADER_STORAGE_BUFFER, GL_READ_ONLY);
+    if (ptr) {
+        memcpy(velocities.data(), ptr,particleAmount * sizeof(glm::vec2));
+        glUnmapBuffer(GL_SHADER_STORAGE_BUFFER);
+    }
+}
+```
+Additionally I had to change the way particles are rendered since I wanted to render more than 1000 particles. Instead of drawing all the particles in a single draw call on one screen-space quad, I can simply draw every particle separately by moving around a quad at a prefered size. For this I determine the position of the quad in the vertex shader:
 ```glsl
 void main()
 {
